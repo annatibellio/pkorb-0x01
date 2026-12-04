@@ -4,7 +4,7 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 ui-monospa
 body{padding:12px;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:820px;margin:0 auto;position:relative}
 
 #halo{position:fixed;top:-12vh;left:50%;width:min(560px,92vw);height:min(560px,92vw);transform:translateX(-50%);
- background:url('assets/rabbit.png') center 30%/cover no-repeat;border-radius:50%;
+ background:url('assets/lebre.png') center 30%/cover no-repeat;border-radius:50%;
  opacity:.14;filter:blur(1px) saturate(1.1);pointer-events:none;z-index:0;
  -webkit-mask-image:radial-gradient(circle at 50% 38%,#000 0%,#000 32%,transparent 68%);
  mask-image:radial-gradient(circle at 50% 38%,#000 0%,#000 32%,transparent 68%);

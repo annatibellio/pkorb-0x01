@@ -1,7 +1,7 @@
 'use strict';
 /* PKORB // 0x01 — extras. Hooks into script.js (run0/render) without altering it. Everything is virtual. */
 (()=>{
-const XK='pkorb0x01_x1',RM=matchMedia('(prefers-reduced-motion: reduce)').matches,M='assets/memories/';
+const XK='pkorb0x01_x2',RM=matchMedia('(prefers-reduced-motion: reduce)').matches,M='assets/memories/';
 const IMG={lucky:M+'lucky.jpg',alc:M+'alcatrus.jpg',capy:M+'capybara_dessert.jpg',phil:M+'philipinho.jpg',two:M+'two_humans_one_bug.jpg',keys:M+'two_keys.jpg',comp:M+'two_species_one_server.jpg',candle:M+'one_more_light.jpg',cat:M+'cat_fight.png',ferret:M+'celebration_ferret.png'};
 const fresh=()=>({f:{},a:[],seen:0,cel:0,letter:0});
 let X=fresh();
@@ -84,6 +84,10 @@ A(1,'home/philip/.classified/companions/two_species_one_server.png',{when:()=>X.
 A(4,'home/philip/.memories/music/one_more_light.memory',{cat:async()=>{await candle()}}),
 A(0,'root/last_message.enc',{when:()=>ready(),cat:async()=>{if(X.letter)cine();else askDecrypt()}}),
 A(0,'home/anna/two_humans_one_bug.bug',{when:()=>!!X.letter,cat:async()=>{if(X.f.anna)annaPhoto();else await say(['two_humans_one_bug.bug','Permission denied: elevated privileges required.','(try elevating them. emotionally.)'],'bad',350)}})
+,A(1,'home/philip/.substack',{t:['@oldblackhare · Old Black Hare','1 lebre preta, velha, de olhos abertos.','','"I write to be read, to linger. I write to touch, not to be seen."','','quem escreve para ficar deixa rastro. rastro tem handle. handle tem hash.'].join('\n')})
+,A(3,'home/philip/.memories/places/primeiro_encontro.txt',{t:['LOCAL: Paróquia Santuário Imaculado Coração de Maria','ENDEREÇO: R. Jaguaribe, 735 · Santa Cecília / Vila Buarque, São Paulo','COORD: -23.5416, -46.6551','','STATUS: o primeiro form da lebre.','(a lebre nunca cavou toca. mas aqui ela se deitou e ficou olhando.)'].join('\n')})
+,A(4,'home/philip/.memories/places/onde_nos_conhecemos.txt',{t:['LOCAL: R. Joaquim Carlos, 396','DIVISA: Brás / Belenzinho, São Paulo','','STATUS: onde tudo começou.','o rastro do criador nunca foi apagado. so estava esperando alguém reconhecer o endereço.'].join('\n')})
+,A(5,'home/anna/stardust.txt',{when:()=>!!X.letter,t:['PRIMEIRO ENIGMA // ARQUIVADO','FILME: Stardust: O Mistério da Estrela','','Uma estrela cai, e alguém atravessa um muro para ir buscá-la.','','AUTOR DO ENIGMA: Philip','RESOLVEDORA: Anna','','quem propôs o primeiro desafio não sabia que estava escrevendo o primeiro capítulo.','(a PROVA do manifesto era esta palavra. só podia ser você.)'].join('\n')})
 ];
 const avail=e=>S.k.length>=e.l&&(!e.when||e.when());
 const lookup=n=>{n=nz(n);if(!n)return;return E.find(e=>avail(e)&&(e.p.toLowerCase()===n||e.p.split('/').pop().toLowerCase()===n))};
@@ -165,7 +169,7 @@ function route(raw,a,c){
   if(e)return async()=>echo(c+': Permission denied','bad')}
  return null}
 run0=async function(line){const raw=String(line).trim().slice(0,200);if(!raw)return;const a=raw.split(/\s+/),c=a[0].toLowerCase();
- if(c==='rabbit'){await run0o(line);ach('WHITE RABBIT');return}
+ if(c==='rabbit'||c==='lebre'||c==='coelho'){await run0o(line);ach('OLD BLACK HARE');return}
  const h=route(raw,a,c);if(!h)return run0o(line);
  echo('$ '+raw,'c');S.hist.push(raw);S.hist=S.hist.slice(-50);save();try{await h()}catch(e){echo('error: '+String(e&&e.message||e).slice(0,60),'bad')}};
 const LV={1:'[sys] mounted: /home /etc (read-only)',2:'[sys] mounted: /var',3:'[sys] mounted: /lost+found',4:'[sys] archive index updated',5:'[sys] record complete.'};

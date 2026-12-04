@@ -1,5 +1,5 @@
 'use strict';
-const KEY='pkorb0x01_v3',ITER=200000;
+const KEY='pkorb0x01_v4',ITER=200000;
 const $=id=>document.getElementById(id),out=$('out');
 const norm=s=>String(s).replace(/\s+/g,'').toUpperCase();
 const b2u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -9,10 +9,10 @@ async function unlock(i,ans){
  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b2u(B[i].i)},k,b2u(B[i].c))))}
 const PH=[
 {t:'01 // The Missing Header',o:'The header of ARCHIVE 001 is gone, but the bytes are still there. Recover what they hold. Submit as PKORB{...}.',h:'Nem todo dado "sem sentido" é aleatório. Você já sabe como uma resposta válida começa.'},
-{t:'02 // The Rabbit Protocol',o:'A partial packet capture survived. Two nodes spoke that night. Recover what the author\u2019s node sent.',h:'Ordene por número de sequência, não pela ordem do arquivo. Retransmissões não duplicam dados. Há mais de uma camada de embrulho.'},
-{t:'03 // Hurried Keys',o:'The author\u2019s node left a public key and one message. Read it.',h:'Pergunte-se como os dois primos foram escolhidos, e não apenas quão grandes eles são.'},
-{t:'04 // Three Clocks',o:'Three logs, three conventions, one author. Rebuild what the author wrote, in the order it was written.',h:'Compare os bytes do identificador, não a aparência. Todo relógio precisa ser levado à mesma referência e algum deles está errado.'},
-{t:'05 // The Human Behind the System',o:'Who created ARCHIVE 001, and for whom? Follow the manifest\u2019s response format.',h:'A assinatura e a chave estão no mesmo arquivo. O destinatário só existe como um resumo caro de calcular, e a lista de candidatos é grande demais para chutar.'}];
+{t:'02 // The Hare Protocol',o:'A partial packet capture survived. Two nodes spoke that night. Recover what the author\u2019s node sent. (Ocultos também são arquivos: tente ls -a.)',h:'Os nós são nomeados pelos 16 primeiros bits do SHA-256 de um handle. Um desses handles você conhece muito bem, e o terminal sabe calcular sha256. O outro lado é o autor. Depois: ordene por número de sequência, retransmissões não duplicam dados, e há mais de uma camada de embrulho.'},
+{t:'03 // Hurried Keys',o:'The author\u2019s node left a public key and one message. Read it, then go where it points.',h:'Pergunte-se como os dois primos foram escolhidos, e não apenas quão grandes eles são. Quando ler a mensagem, lembre que ela aponta para um lugar real: leve o que ela diz até um mapa.'},
+{t:'04 // Three Clocks',o:'Three logs, three conventions, one author. Rebuild what the author wrote, in the order it was written.',h:'Compare os bytes do identificador, não a aparência. Todo relógio precisa ser levado à mesma referência e algum deles está errado. Quando a frase fizer sentido, você vai reconhecer o lugar.'},
+{t:'05 // The Human Behind the System',o:'Who created ARCHIVE 001, and for whom? Follow the manifest\u2019s response format.',h:'A assinatura usa como chave o id do autor, o mesmo que você já encontrou. O destinatário não é um nome de lista: é uma lembrança que só ele guarda, ligada ao primeiro enigma que ele criou. A prova é cara de calcular de propósito, então calcule só o palpite que você já tem.'}];
 const STAT=['ABANDONED','HEADER RECOVERED','STREAM REASSEMBLED','KEY BROKEN','TIMELINE RECONSTRUCTED','RECORD COMPLETE'];
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY));
  if(o&&o.v===3&&Array.isArray(o.k)&&o.k.length<=5&&o.k.every(x=>typeof x==='string'&&x.length<120)&&Array.isArray(o.h)&&o.h.length===5)
@@ -67,10 +67,10 @@ async function run0(line){
  case'history':echo(S.hist.map((x,i)=>(i+1)+'  '+x).join('\n'),'d');break;
  case'clear':out.textContent='';break;
  case'status':echo('phase '+Math.min(S.k.length+1,5)+'/5 \u00b7 hints '+S.h.reduce((x,y)=>x+y,0),'d');break;
- case'uname':echo('Linux archive001 6.6.0-rabbit #1 SMP PKORB x86_64 GNU/Linux','d');break;
- case'whoami':echo('guest. the archive remembers a different name.','d');break;
- case'rabbit':echo('(\\_/)\n( \'.\')   follow me\n/>  >o  null is not nothing','d');break;
- case'sudo':echo('guest is not in the sudoers file. This incident will be reported to the rabbit.','d');break;
+ case'uname':echo('Linux archive001 6.6.0-lebre #1 SMP PKORB x86_64 GNU/Linux','d');break;
+ case'whoami':echo('guest. the archive remembers a different name: one that writes to be read, to linger.','d');break;
+ case'rabbit':case'lebre':case'coelho':echo((c==='coelho'||c==='rabbit'?'coelho? aqui so existe lebre.\n':'')+'   /|   |\\\n   ||   ||\n   \\\\_o_//\n   ( oo )   lebre. nao coelho.\n   /|  |\\\n  nasceu de olhos abertos. ja sai correndo.','d');break;
+ case'sudo':echo('guest is not in the sudoers file. This incident will be reported to the hare.','d');break;
  default:er(c.slice(0,30)+': command not found. Type "help".')}}
 let busy=false;
 $('cf').addEventListener('submit',e=>{e.preventDefault();const i=$('ci'),v=i.value;i.value='';run(v)});
