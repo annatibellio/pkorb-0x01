@@ -7,7 +7,6 @@ An interactive browser-based forensic puzzle archive.
 - The virtual terminal, evidence viewer, cryptographic helpers, and progress save all run client-side.
 - Progress is stored in the browser's `localStorage`.
 - Use `help` inside the terminal for the available commands.
-- Read [`tutorial.html`](tutorial.html) for the command reference, decoding walkthroughs, and a Philip-friendly field manual.
 
 ## Browser requirements
 
@@ -27,4 +26,3 @@ Do not replace letters with lookalike digits (`0` for `O`, `1` for `I`, etc.).
 - `script.js` — browser terminal, crypto utilities, phase validation
 - `data.js` — public evidence and encrypted phase payloads
 - `extras.js` / `extras.css` — narrative events, virtual filesystem extensions, memories
-- `tutorial.html` — complete browser-side field manual
