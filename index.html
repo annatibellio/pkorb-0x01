@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#000000">
 <title>PKORB // 0x01</title>
@@ -11,23 +11,24 @@
 <div id="halo" aria-hidden="true"></div>
 <h1>PKORB // 0x01</h1>
 <div class="sub" id="st">ARCHIVE 001 · STATUS: ABANDONED</div>
+<nav class="topnav" aria-label="Project links"><a href="tutorial.html">FIELD MANUAL / TUTORIAL</a><span>·</span><a href="README.md">ABOUT</a></nav>
 
-<details id="panel"><summary>INVESTIGATION PANEL</summary>
+<details id="panel"><summary>PAINEL DE INVESTIGAÇÃO</summary>
  <div class="chips" id="chips" aria-label="Phase progress"></div>
- <div>Evidence collected:</div><ul id="ev"></ul>
- <ul id="fr" hidden></ul><div>Recent commands:</div><ul id="hi"></ul>
- <button id="reset" type="button">Reset investigation</button>
+ <div>Evidências coletadas:</div><ul id="ev"></ul>
+ <ul id="fr" hidden></ul><div>Comandos recentes:</div><ul id="hi"></ul>
+ <button id="reset" type="button">Reiniciar investigação</button>
 </details>
 
 <section id="mission" aria-live="polite">
  <h2 id="mt"></h2><div id="mo"></div>
  <button id="hb" type="button"></button><div id="hints"></div>
- <form id="af" autocomplete="off"><label class="pr" for="ai">ANSWER&gt;</label><input id="ai" maxlength="120" autocapitalize="characters" spellcheck="false" placeholder="PKORB{...}"><button>SUBMIT</button></form>
+ <form id="af" autocomplete="off"><label class="pr" for="ai">RESPOSTA&gt;</label><input id="ai" maxlength="120" autocapitalize="characters" spellcheck="false" placeholder="PKORB{...}"><button>ENVIAR</button></form>
 </section>
 
 <section aria-label="Terminal">
  <div id="out" role="log" aria-live="polite" tabindex="0"></div>
- <form id="cf" autocomplete="off"><label class="pr" for="ci">$</label><input id="ci" maxlength="200" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="type help"><button>RUN</button></form>
+ <form id="cf" autocomplete="off"><label class="pr" for="ci">$</label><input id="ci" maxlength="200" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="digite help"><button>EXECUTAR</button></form>
 </section>
 
 <section id="fin" aria-label="Final letter"><div id="letter"></div></section>

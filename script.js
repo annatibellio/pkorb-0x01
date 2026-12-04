@@ -8,11 +8,11 @@ async function unlock(i,ans){
  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b2u(B[i].s),iterations:ITER,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b2u(B[i].i)},k,b2u(B[i].c))))}
 const PH=[
-{t:'01 // The Missing Header',o:'The header of ARCHIVE 001 is gone, but the bytes are still there. Recover what they hold. Submit as PKORB{...}.',h:'Not all "meaningless" data is random. You already know how a valid answer starts.'},
-{t:'02 // The Hare Protocol',o:'A partial packet capture survived. Two nodes spoke that night. Recover what the author\u2019s node sent. (Hidden files are files too: try ls -a.)',h:'Sort by sequence number, not by file order. Retransmissions do not duplicate data. There is more than one layer of wrapping. The author is the node that writes; the other one only keeps the line alive.'},
-{t:'03 // Hurried Keys',o:'The author\u2019s node left a public key and one message. Read it.',h:'Ask yourself how the two primes were chosen, not just how big they are. If the message points to a place, it is a real one.'},
-{t:'04 // Three Clocks',o:'Three logs, three conventions, one author. Rebuild what the author wrote, in the order it was written.',h:'Compare the bytes of the identifier, not how it looks. Every clock must be brought to the same reference, and one of them is wrong. An erased trace can still leave residue.'},
-{t:'05 // The Human Behind the System',o:'Who created ARCHIVE 001, and for whom? Follow the manifest\u2019s response format.',h:'The signature and the key are in the same file. The recipient only exists as an expensive-to-compute digest, and the candidate list is too big to guess. The manifest also carries a seal and a mark you can check with the terminal. Think about where the creator and the recipient first crossed paths.'}];
+{t:'01 // The Missing Header',o:'The header of ARCHIVE 001 is gone, but the bytes are still there. Recover what they hold. Submit as PKORB{...}.',h:'1) Copie os bytes hex de evidence/header.bin. 2) Lembre que toda resposta começa com PKORB{. 3) Faça XOR entre os bytes conhecidos e os primeiros bytes do arquivo para obter o início da chave. 4) Teste o tamanho/repetição da chave e decodifique o resultado como texto. 5) Confira as chaves e a flag inteira antes de enviar.'},
+{t:'02 // The Hare Protocol',o:'A partial packet capture survived. Two nodes spoke that night. Recover what the author\u2019s node sent. (Hidden files are files too: try ls -a.)',h:'1) Abra o diretório da captura e liste os arquivos ocultos com ls -a. 2) Separe os pacotes pelo identificador de fluxo e ordene pelo número de sequência. 3) Descarte retransmissões (mesmos bytes/mesma faixa de sequência). 4) Una os payloads sem duplicar bytes. 5) Identifique a primeira codificação pelo formato; remova uma camada por vez (hex/base64) até obter texto. 6) Escolha o payload enviado pelo nó autor: ele escreve; o outro apenas mantém a conexão.'},
+{t:'03 // Hurried Keys',o:'The author\u2019s node left a public key and one message. Read it.',h:'1) Leia n, e e c da chave/mensagem. 2) Fatore n por Fermat: comece em ceil(sqrt(n)) e procure a²−n que seja quadrado perfeito. 3) Recupere p e q; calcule φ(n)=(p−1)(q−1). 4) Ache d como inverso modular de e em φ(n). 5) Calcule m=c^d mod n e converta os bytes para UTF-8. 6) Se aparecer um endereço, trate-o como pista geográfica real.'},
+{t:'04 // Three Clocks',o:'Three logs, three conventions, one author. Rebuild what the author wrote, in the order it was written.',h:'1) Abra os três logs e copie os identificadores exatamente como bytes/hex; não compare só a aparência. 2) Converta cada horário para Unix epoch/UTC com ts. 3) Compare eventos equivalentes e normalize fuso/unidade (segundos ou milissegundos). 4) Um relógio tem desvio: detecte-o pela diferença consistente entre eventos. 5) Reordene pelo instante corrigido e procure o rastro apagado/resíduo do endereço.'},
+{t:'05 // The Human Behind the System',o:'Who created ARCHIVE 001, and for whom? Follow the manifest\u2019s response format.',h:'1) Encontre o manifesto e leia a chave pública e a assinatura no mesmo arquivo. 2) Valide a assinatura com a chave indicada; não confunda assinatura com hash. 3) O destinatário é representado por um digest: derive/teste candidatos com kdf usando o salt e os parâmetros do manifesto, sem adivinhar no escuro. 4) Use a marca/selo e o checksum para confirmar integridade. 5) Cruze o nome do criador com a lista de candidatos e a pista do primeiro encontro. Só aceite quando digest, assinatura e selo baterem.'}];
 const STAT=['ABANDONED','HEADER RECOVERED','STREAM REASSEMBLED','KEY BROKEN','TIMELINE RECONSTRUCTED','RECORD COMPLETE'];
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY));
  if(o&&o.v===3&&Array.isArray(o.k)&&o.k.length<=5&&o.k.every(x=>typeof x==='string'&&x.length<120)&&Array.isArray(o.h)&&o.h.length===5)
@@ -44,13 +44,38 @@ const find=a=>{a=String(a||'').replace(/^\.?\/+/,'').toLowerCase();return vis(1)
 const desc=t=>/[^\x00-\x7f]/.test(t)?'UTF-8 Unicode text':'ASCII text';
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function run(l){await run0(l);render()}
+
+const hexBytes=h=>{
+ const v=String(h||'').replace(/0x/gi,'').replace(/[\s:,-]/g,'');
+ if(!v||v.length%2||!/^[0-9a-f]+$/i.test(v))throw Error('hex inválido: use pares de dígitos 0-9a-f');
+ return Uint8Array.from(v.match(/../g),x=>parseInt(x,16));
+};
+const toHex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+const utf8=b=>new TextDecoder('utf-8',{fatal:false}).decode(b);
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function isqrt(n){if(n<0n)throw Error('raiz de número negativo');if(n<2n)return n;let x=n,y=(x+1n)>>1n;while(y<x){x=y;y=(x+n/x)>>1n}return x}
+function modpow(b,e,m){let r=1n;b%=m;while(e>0n){if(e&1n)r=r*b%m;b=b*b%m;e>>=1n}return r}
+function egcd(a,b){if(!b)return[a,1n,0n];const[g,x,y]=egcd(b,a%b);return[g,y,x-(a/b)*y]}
+function invmod(a,m){const[g,x]=egcd((a%m+m)%m,m);if(g!==1n)throw Error('inverso modular não existe');return(x%m+m)%m}
+function fermatFactor(n){
+ if(n<4n)throw Error('n deve ser >= 4');
+ let a=isqrt(n);if(a*a<n)a++;
+ for(let i=0n;i<2000000n;i++){const x=a*a-n,b=isqrt(x);if(b*b===x){const p=a-b,q=a+b;if(p>1n&&q>1n&&p*q===n)return[p,q];}a++}
+ throw Error('Fermat não encontrou fatores em 2.000.000 iterações; p e q podem não ser próximos');
+}
+async function pbkdf2Hex(pass,salt,it=200000){
+ const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveBits']);
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:it,hash:'SHA-256'},key,256);
+ return toHex(new Uint8Array(bits));
+}
+
 async function run0(line){
  line=line.trim().slice(0,200);if(!line)return;
  echo('$ '+line,'c');S.hist.push(line);S.hist=S.hist.slice(-50);save();
  const a=line.split(/\s+/),c=a[0].toLowerCase(),er=m=>echo(m,'bad');
  const rd=n=>{const k=find(n);if(!k)er(c+': '+String(n||'').slice(0,40)+': No such file or directory');return k};
  switch(c){
- case'help':echo(['ls [-a] [dir]     list files','cat <file>         read a file','head|tail [-n N] <file>','wc <file>          lines, words, bytes','file <file>        guess the file type','grep [-i] [-v] <term> <file>   (literal match, byte-exact)','sha256 <text>      SHA-256 of the exact text','get <file>         download a file to work on it elsewhere','history  clear  status','','Everything else you will have to bring yourself.'].join('\n'),'d');break;
+ case'help':echo(['FILES','  ls [-a] [dir]       lista arquivos (inclui ocultos com -a)','  cat <file>          mostra um arquivo','  head|tail [-n N] <file>','  wc <file>           linhas, palavras e bytes','  file <file>         identifica o tipo','  grep [-i] [-v] <term> <file>','  get <file>          baixa uma cópia no navegador','','CRYPTO / FORENSICS (tudo local no navegador)','  xor <hex> <key>     XOR de bytes hex com chave UTF-8 repetida','  unhex <hex>         converte hexadecimal em texto UTF-8','  b64d <base64>       decodifica Base64 para texto','  fermat <n>          fatora n quando p e q são próximos','  rsadec <n> <e> <c>  decifra RSA após fatorar n por Fermat','  ts <unix|ISO>       converte timestamp para UTC legível','  kdf <pass> <salt> [iter]  PBKDF2-SHA256 (padrão: 200000)','  selftest             testa as ferramentas criptográficas no navegador','  sha256 <text>       SHA-256 do texto exato','','SYSTEM','  history  clear  status  help','','Dica: rode help e siga uma transformação por vez. Nenhuma ferramenta depende de Python.'].join('\n'),'d');break;
  case'ls':{let l=vis(a.includes('-a'));const d=a.slice(1).find(x=>x[0]!=='-');
   if(d&&d!=='.'){const q=d.replace(/^\.?\/+|\/+$/g,'').toLowerCase();l=l.filter(k=>k.startsWith(q+'/'));if(!l.length){er('ls: cannot access \''+d.slice(0,40)+'\': No such directory');break}}
   echo(l.join('\n'));break}
@@ -62,6 +87,28 @@ async function run0(line){
   if(r.length<2){er('usage: grep [-i] [-v] <term> <file>');break}const k=rd(r[1]);if(!k)break;
   const ci=o.includes('i'),inv=o.includes('v'),t=ci?r[0].toLowerCase():r[0];
   const m=FS[k].t.split('\n').filter(l=>(ci?l.toLowerCase():l).includes(t)!==inv);echo(m.length?m.join('\n'):'(no matches)',m.length?'':'d');break}
+
+ case'xor':{try{if(a.length<3)throw Error('uso: xor <hex> <chave-UTF8>');const bytes=hexBytes(a[1]),key=new TextEncoder().encode(a.slice(2).join(' '));if(!key.length)throw Error('chave vazia');const outb=bytes.map((v,i)=>v^key[i%key.length]);echo('HEX: '+toHex(outb)+'\nTEXT: '+utf8(outb),'ok')}catch(e){er('xor: '+e.message)}break}
+ case'unhex':{try{if(!a[1])throw Error('uso: unhex <hex>');const b=hexBytes(a.slice(1).join(' '));echo(utf8(b),'ok')}catch(e){er('unhex: '+e.message)}break}
+ case'b64d':{try{if(!a[1])throw Error('uso: b64d <base64>');const raw=atob(a.slice(1).join(' '));const b=Uint8Array.from(raw,c=>c.charCodeAt(0));echo(utf8(b),'ok')}catch(e){er('b64d: Base64 inválido ou incompleto')}break}
+ case'fermat':{try{if(!a[1])throw Error('uso: fermat <n>');const n=BigInt(a[1]),[p,q]=fermatFactor(n);echo('p = '+p+'\nq = '+q,'ok')}catch(e){er('fermat: '+e.message)}break}
+ case'rsadec':{try{if(a.length<4)throw Error('uso: rsadec <n> <e> <c>');const n=BigInt(a[1]),e=BigInt(a[2]),c=BigInt(a[3]),[p,q]=fermatFactor(n),phi=(p-1n)*(q-1n),d=invmod(e,phi),m=modpow(c,d,n);let h=m.toString(16);if(h.length%2)h='0'+h;const b=hexBytes(h);echo('p = '+p+'\nq = '+q+'\nd = '+d+'\nHEX: '+toHex(b)+'\nTEXT: '+utf8(b),'ok')}catch(e){er('rsadec: '+e.message)}break}
+ case'ts':{try{if(!a[1])throw Error('uso: ts <unix-seconds|unix-ms|ISO-8601>');const v=a[1],n=/^-?\d+(\.\d+)?$/.test(v)?Number(v)*(Math.abs(Number(v))<1e12?1000:1):Date.parse(v);if(!Number.isFinite(n))throw Error('timestamp inválido');const d=new Date(n);echo('UTC: '+d.toISOString()+'\nUNIX seconds: '+Math.floor(n/1000)+'\nUNIX milliseconds: '+Math.trunc(n),'ok')}catch(e){er('ts: '+e.message)}break}
+ case'kdf':{try{if(a.length<3)throw Error('uso: kdf <senha> <salt> [iterações]');const it=a[3]?Number(a[3]):200000;if(!Number.isInteger(it)||it<1||it>2000000)throw Error('iterações devem estar entre 1 e 2000000');echo(await pbkdf2Hex(a[1],a[2],it),'ok')}catch(e){er('kdf: '+e.message)}break}
+ case'selftest':{try{
+  const p='PKORB{HARE}',key=new TextEncoder().encode('hare'),pb=new TextEncoder().encode(p),enc=pb.map((v,i)=>v^key[i%key.length]),dec=enc.map((v,i)=>v^key[i%key.length]);
+  const checks=[
+   ['unhex',utf8(hexBytes('504b4f52427b484152457d'))===p],
+   ['b64d',utf8(Uint8Array.from(atob('UEtPUkJ7SEFSRX0='),c=>c.charCodeAt(0)))===p],
+   ['xor',utf8(dec)===p],
+   ['fermat',fermatFactor(323n).join(',')==='17,19'],
+   ['RSA',(()=>{const [f1,f2]=fermatFactor(323n),phi=(f1-1n)*(f2-1n),d=invmod(5n,phi);return modpow(12n,d,323n)===65n})()],
+   ['ts',new Date(1733338800*1000).toISOString()==='2024-12-04T19:00:00.000Z'],
+   ['kdf',(await pbkdf2Hex('anna','salt',1000))==='e650008e6710d8555224269ea5b64b1c64ca764cc5487e179bac2e0ac9659ee6']
+  ];
+  echo(checks.map(([n,ok])=>(ok?'[PASS] ':'[FAIL] ')+n).join('\n'),'ok');
+  echo(checks.every(x=>x[1])?'ALL BROWSER CRYPTO TESTS PASSED.':'ONE OR MORE TESTS FAILED.','d');
+ }catch(e){er('selftest: '+e.message)}break}
  case'sha256':{if(!a[1]){er('usage: sha256 <text>');break}echo(await sha(line.slice(line.indexOf(a[1]))),'ok');break}
  case'get':{const k=rd(a[1]);if(!k)break;const u=URL.createObjectURL(new Blob([FS[k].t],{type:'text/plain'})),e=document.createElement('a');e.href=u;e.download=k.split('/').pop();document.body.appendChild(e);e.click();e.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);echo('saved '+k,'ok');break}
  case'history':echo(S.hist.map((x,i)=>(i+1)+'  '+x).join('\n'),'d');break;
