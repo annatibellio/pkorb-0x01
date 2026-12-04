@@ -14,14 +14,14 @@
 <details id="panel"><summary>INVESTIGATION PANEL</summary>
  <div class="chips" id="chips" aria-label="Phase progress"></div>
  <div>Evidence collected:</div><ul id="ev"></ul>
- <div>Decoded fragments:</div><ul id="fr"></ul><div>Recent commands:</div><ul id="hi"></ul>
+ <ul id="fr" hidden></ul><div>Recent commands:</div><ul id="hi"></ul>
  <button id="reset" type="button">Reset investigation</button>
 </details>
 
 <section id="mission" aria-live="polite">
  <h2 id="mt"></h2><div id="mo"></div>
  <button id="hb" type="button"></button><div id="hints"></div>
- <form id="af" autocomplete="off"><label class="pr" for="ai">ANSWER&gt;</label><input id="ai" maxlength="80" autocapitalize="characters" spellcheck="false"><button>SUBMIT</button></form>
+ <form id="af" autocomplete="off"><label class="pr" for="ai">ANSWER&gt;</label><input id="ai" maxlength="120" autocapitalize="characters" spellcheck="false" placeholder="PKORB{...}"><button>SUBMIT</button></form>
 </section>
 
 <section aria-label="Terminal">
@@ -32,4 +32,4 @@
 <section id="fin" aria-label="Final letter"><div id="letter"></div></section>
 
 
-<script src="script.js" defer></script></body></html>
+<script src="data.js"></script><script src="script.js" defer></script></body></html>
