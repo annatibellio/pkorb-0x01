@@ -1,8 +1,8 @@
 # PKORB // 0x01
 
-Abra o link no navegador. Não precisa instalar nada.
+Open the link in your browser. Nothing to install.
 
-- **Terminal**: um sistema de arquivos fictício com ferramentas mínimas (`help`). Todo o resto, traga você.
-- Respostas têm o formato `PKORB{...}`. Cada resposta correta destrava o próximo bloco de evidências.
-- Há uma dica por fase. O progresso fica salvo no navegador.
-- Nem tudo está dentro do navegador: a lebre também deixou rastros do lado de fora.
+- **Terminal**: a fictional file system with minimal tools (`help`). Everything else, you bring yourself.
+- Answers have the format `PKORB{...}`. Each correct answer unlocks the next block of evidence.
+- There is one hint per phase. Progress is saved in your browser.
+- Not everything lives inside the browser: the hare left tracks outside it too.

@@ -8,11 +8,11 @@ async function unlock(i,ans){
  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b2u(B[i].s),iterations:ITER,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b2u(B[i].i)},k,b2u(B[i].c))))}
 const PH=[
-{t:'01 // The Missing Header',o:'The header of ARCHIVE 001 is gone, but the bytes are still there. Recover what they hold. Submit as PKORB{...}.',h:'Nem todo dado "sem sentido" é aleatório. Você já sabe como uma resposta válida começa.'},
-{t:'02 // The Hare Protocol',o:'A partial packet capture survived. Two nodes spoke that night. Recover what the author\u2019s node sent. (Ocultos também são arquivos: tente ls -a.)',h:'Os nós são nomeados pelos 16 primeiros bits do SHA-256 de um handle. Um desses handles você conhece muito bem, e o terminal sabe calcular sha256. O outro lado é o autor. Depois: ordene por número de sequência, retransmissões não duplicam dados, e há mais de uma camada de embrulho.'},
-{t:'03 // Hurried Keys',o:'The author\u2019s node left a public key and one message. Read it, then go where it points.',h:'Pergunte-se como os dois primos foram escolhidos, e não apenas quão grandes eles são. Quando ler a mensagem, lembre que ela aponta para um lugar real: leve o que ela diz até um mapa.'},
-{t:'04 // Three Clocks',o:'Three logs, three conventions, one author. Rebuild what the author wrote, in the order it was written.',h:'Compare os bytes do identificador, não a aparência. Todo relógio precisa ser levado à mesma referência e algum deles está errado. Quando a frase fizer sentido, você vai reconhecer o lugar.'},
-{t:'05 // The Human Behind the System',o:'Who created ARCHIVE 001, and for whom? Follow the manifest\u2019s response format.',h:'A assinatura usa como chave o id do autor, o mesmo que você já encontrou. O destinatário não é um nome de lista: é uma lembrança que só ele guarda, ligada ao primeiro enigma que ele criou. A prova é cara de calcular de propósito, então calcule só o palpite que você já tem.'}];
+{t:'01 // The Missing Header',o:'The header of ARCHIVE 001 is gone, but the bytes are still there. Recover what they hold. Submit as PKORB{...}.',h:'Not all "meaningless" data is random. You already know how a valid answer starts.'},
+{t:'02 // The Hare Protocol',o:'A partial packet capture survived. Two nodes spoke that night. Recover what the author\u2019s node sent. (Hidden files are files too: try ls -a.)',h:'Sort by sequence number, not by file order. Retransmissions do not duplicate data. There is more than one layer of wrapping. The author is the node that writes; the other one only keeps the line alive.'},
+{t:'03 // Hurried Keys',o:'The author\u2019s node left a public key and one message. Read it.',h:'Ask yourself how the two primes were chosen, not just how big they are. If the message points to a place, it is a real one.'},
+{t:'04 // Three Clocks',o:'Three logs, three conventions, one author. Rebuild what the author wrote, in the order it was written.',h:'Compare the bytes of the identifier, not how it looks. Every clock must be brought to the same reference, and one of them is wrong. An erased trace can still leave residue.'},
+{t:'05 // The Human Behind the System',o:'Who created ARCHIVE 001, and for whom? Follow the manifest\u2019s response format.',h:'The signature and the key are in the same file. The recipient only exists as an expensive-to-compute digest, and the candidate list is too big to guess. The manifest also carries a seal and a mark you can check with the terminal. Think about where the creator and the recipient first crossed paths.'}];
 const STAT=['ABANDONED','HEADER RECOVERED','STREAM REASSEMBLED','KEY BROKEN','TIMELINE RECONSTRUCTED','RECORD COMPLETE'];
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY));
  if(o&&o.v===3&&Array.isArray(o.k)&&o.k.length<=5&&o.k.every(x=>typeof x==='string'&&x.length<120)&&Array.isArray(o.h)&&o.h.length===5)
@@ -67,9 +67,9 @@ async function run0(line){
  case'history':echo(S.hist.map((x,i)=>(i+1)+'  '+x).join('\n'),'d');break;
  case'clear':out.textContent='';break;
  case'status':echo('phase '+Math.min(S.k.length+1,5)+'/5 \u00b7 hints '+S.h.reduce((x,y)=>x+y,0),'d');break;
- case'uname':echo('Linux archive001 6.6.0-lebre #1 SMP PKORB x86_64 GNU/Linux','d');break;
+ case'uname':echo('Linux archive001 6.6.0-hare #1 SMP PKORB x86_64 GNU/Linux','d');break;
  case'whoami':echo('guest. the archive remembers a different name: one that writes to be read, to linger.','d');break;
- case'rabbit':case'lebre':case'coelho':echo((c==='coelho'||c==='rabbit'?'coelho? aqui so existe lebre.\n':'')+'   /|   |\\\n   ||   ||\n   \\\\_o_//\n   ( oo )   lebre. nao coelho.\n   /|  |\\\n  nasceu de olhos abertos. ja sai correndo.','d');break;
+ case'rabbit':case'hare':case'lebre':echo((c==='rabbit'?'rabbit? only hares here.\n':'')+'   /|   |\\\n   ||   ||\n   \\\\_o_//\n   ( oo )   hare. not rabbit.\n   /|  |\\\n  born eyes open. already running.','d');break;
  case'sudo':echo('guest is not in the sudoers file. This incident will be reported to the hare.','d');break;
  default:er(c.slice(0,30)+': command not found. Type "help".')}}
 let busy=false;
