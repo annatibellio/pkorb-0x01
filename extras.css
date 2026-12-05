@@ -70,3 +70,5 @@ body>#xov.xov.on{opacity:1}
 @media(prefers-reduced-motion:reduce){body>#xov.xov,.xf,.xl1,.xm,.xl p,.xend>div,.xenv,.xenv *{transition:none!important;animation:none!important}.xl p,.xend>div,.xf,.xl1,.xm{opacity:1!important;transform:none!important}.cd{animation:none;opacity:.9}.glitch,.cur{animation:none}}
 .xov>.cd{position:fixed}
 .xov.candle .xl1,.xov.candle .xl1.d{color:#ffe2a8;text-shadow:0 0 12px rgba(255,170,60,.5)}
+.xl{flex-shrink:0}
+.xov.letter{overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}.xl{flex:none}

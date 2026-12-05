@@ -12,11 +12,11 @@ const PH=[
 {t:'02 // The Hare Protocol',o:'A partial packet capture survived. Two nodes spoke that night. Recover what the author\u2019s node sent. (Hidden files are files too: try ls -a.)',h:'1) cat protocol/capture.txt. 2) Separe por IP de origem; só linhas PSH,ACK com len>0. 3) Ordene pelo seq e ignore seq repetido (retransmissão). 4) Junte o hex de cada fluxo e use unhex: sai Base64. 5) Um fluxo é isca (b64d mostra texto). O outro começa com H4sI: use gunzip.'},
 {t:'03 // Hurried Keys',o:'The author’s node left a public key and one message. It carries a place. Places are kept in ~/.memories.',h:'1) Leia n, e e c nos arquivos. 2) rsadec 0x<n> 65537 0x<c> fatora e decifra. 3) A mensagem traz a flag e uma coordenada: anote-a. 4) Confirme o lugar em home/philip/.memories/places (ls -a home/philip primeiro).'},
 {t:'04 // Three Clocks',o:'Three logs, three conventions, one author. Rebuild what the author wrote, in the order it was written. The erased trace holds an address: confirm it in ~/.memories/places too.',h:'1) Use grep 7F3A arquivo: só o id ASCII verdadeiro casa (ids com letra de outro alfabeto são falsos; confira com hex). 2) Converta cada horário para UTC (auth.log: UTC-3; gateway: ms e 252 s adiantado; audit: fuso na própria linha) com ts. 3) Ordene pelo horário real e junte os frag= com unhex. 4) O id 7F3A-NULL deixou um resíduo: unhex.'},
-{t:'05 // The Human Behind the System',o:'Who created ARCHIVE 001, and for whom? Follow the manifest’s response format: it also asks for the two places you found.',h:'1) cat final/manifest.txt. 2) Assinatura: b64d e depois xor <hex> 7F3A. 3) Destinatário: chain <salt> 4096 final/names.txt <digest>. 4) place.A = rua da coordenada (fase 3), place.B = rua do endereço apagado (fase 4), ambas conferidas nos arquivos de places. 5) Formato: PKORB{CRIADOR_DESTINATARIO_A_B}, tudo em maiúsculas, sem espaços.'}];
+{t:'05 // The Human Behind the System',o:'Who created ARCHIVE 001, and for whom? Follow the manifest’s response format: PKORB{CREATOR_RECIPIENT}.',h:'1) cat final/manifest.txt. 2) Assinatura: b64d e depois xor <hex> 7F3A. 3) Destinatário: chain <salt> 4096 final/names.txt <digest>. 4) Formato: PKORB{CRIADOR_DESTINATARIO}, só os dois primeiros nomes, em maiúsculas, separados por _ e sem espaços.'}];
 const STAT=['ABANDONED','HEADER RECOVERED','STREAM REASSEMBLED','KEY BROKEN','TIMELINE RECONSTRUCTED','RECORD COMPLETE'];
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY));
  if(o&&o.v===3&&Array.isArray(o.k)&&o.k.length<=5&&o.k.every(x=>typeof x==='string'&&x.length<120)&&Array.isArray(o.h)&&o.h.length===5)
- return{v:3,k:o.k,h:o.h.map(n=>n?1:0),hist:(Array.isArray(o.hist)?o.hist:[]).filter(x=>typeof x==='string').map(x=>x.slice(0,200)).slice(-50)}}catch(e){}
+ return{v:3,k:o.k,h:o.h.map(n=>n?1:0),hist:(Array.isArray(o.hist)?o.hist:[]).filter(x=>typeof x==='string').map(x=>x.slice(0,2000)).slice(-50)}}catch(e){}
  return{v:3,k:[],h:[0,0,0,0,0],hist:[]}}
 let S=load(),FS=Object.assign({},PUB),LETTER='';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -40,7 +40,7 @@ function render(){const p=S.k.length;
  const n=S.h[p];$('hb').textContent='Hint ('+n+'/1)';$('hb').disabled=n>=1;
  $('hints').textContent=n?'[1] '+P.h:''}
 const vis=all=>Object.keys(FS).filter(k=>all||!k.split('/').pop().startsWith('.')).sort();
-const find=a=>{a=String(a||'').replace(/^\.?\/+/,'').toLowerCase();return vis(1).find(k=>k===a||k.split('/').pop()===a)};
+const find=a=>{a=String(a||'').replace(/^\.?\/+/,'').toLowerCase();return vis(1).find(k=>{const l=k.toLowerCase();return l===a||l.split('/').pop()===a})};
 const desc=t=>/[^\x00-\x7f]/.test(t)?'UTF-8 Unicode text':'ASCII text';
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function run(l){await run0(l);render()}
@@ -71,7 +71,7 @@ async function pbkdf2Hex(pass,salt,it=200000){
 }
 
 async function run0(line){
- line=line.trim().slice(0,200);if(!line)return;
+ line=line.trim().slice(0,2000);if(!line)return;
  echo('$ '+line,'c');S.hist.push(line);S.hist=S.hist.slice(-50);save();
  const a=line.split(/\s+/),c=a[0].toLowerCase(),er=m=>echo(m,'bad');
  const rd=n=>{const k=find(n);if(!k)er(c+': '+String(n||'').slice(0,40)+': No such file or directory');return k};

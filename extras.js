@@ -135,7 +135,7 @@ async function cine(){if(CINE)return;CINE=true;let cancel=false;
   P.forEach(t=>{const p=el('p');p.textContent=t;if(mono.test(t)){p.className='m';afterPs=/^POSTSCRIPT/.test(t)}else if(afterPs){p.className='ps';afterPs=false}else if(/^Com carinho/i.test(t))p.className='sig';art.appendChild(p)});
   const end=el('div','xend','<div>END OF TRANSMISSION.</div><div>BUT NOT THE END OF THE STORY.</div><div class="d"></div><button class="xb hid" data-x="close" type="button">RETURN TO TERMINAL</button>');art.appendChild(end);o.appendChild(art);o.scrollTop=0;
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.2,root:o});art.querySelectorAll('p').forEach(p=>io.observe(p));
-  const eo=new IntersectionObserver(async es=>{if(!es[0].isIntersecting)return;eo.disconnect();const d=end.querySelectorAll('div');d[0].classList.add('on');await W(RM?0:1200);d[1].classList.add('on');await W(RM?0:3200);d[2].textContent='P.S. You forgot to check one directory.';d[2].classList.add('on');await W(RM?0:1800);end.querySelector('button').classList.remove('hid');CINE=false;echo('[sys] mounted: /home/anna','d')},{root:o,threshold:.9});eo.observe(end);
+  const eo=new IntersectionObserver(async es=>{if(!es[0].isIntersecting)return;eo.disconnect();const d=end.querySelectorAll('div');d[0].classList.add('on');await W(RM?0:1200);d[1].classList.add('on');await W(RM?0:3200);d[2].textContent='P.S. You forgot to check one directory.';d[2].classList.add('on');await W(RM?0:1800);end.querySelector('button').classList.remove('hid');CINE=false;echo('[sys] mounted: /home/anna','d')},{root:o,threshold:.3});eo.observe(end);
   window.scrollTo(0,0)}}
 function gather(cv,stop){return new Promise(res=>{const c=cv.getContext('2d'),w=cv.width=innerWidth,h=cv.height=innerHeight,ew=Math.min(w*.78,360),eh=ew*2/3,cx=w/2,cy=h/2,L=cx-ew/2,Rr=cx+ew/2,Tp=cy-eh/2,B=cy+eh/2,N=Math.min(260,w*h/5500|0);
  const seg=[[L,Tp,Rr,Tp],[Rr,Tp,Rr,B],[Rr,B,L,B],[L,B,L,Tp],[L,Tp,cx,Tp+eh*.55],[Rr,Tp,cx,Tp+eh*.55]];
@@ -168,7 +168,7 @@ function route(raw,a,c){
  if(c.startsWith('./')||c==='bash'||c==='sh'){const n=c.startsWith('./')?c.slice(2):a[1],e=lookup(n);if(e&&e.run){const args=c.startsWith('./')?a.slice(1):a.slice(2);return async()=>e.run(args)}
   if(e)return async()=>echo(c+': Permission denied','bad')}
  return null}
-run0=async function(line){const raw=String(line).trim().slice(0,200);if(!raw)return;const a=raw.split(/\s+/),c=a[0].toLowerCase();
+run0=async function(line){const raw=String(line).trim().slice(0,2000);if(!raw)return;const a=raw.split(/\s+/),c=a[0].toLowerCase();
  if(c==='rabbit'||c==='hare'||c==='lebre'){await run0o(line);ach('OLD BLACK HARE');return}
  const h=route(raw,a,c);if(!h)return run0o(line);
  echo('$ '+raw,'c');S.hist.push(raw);S.hist=S.hist.slice(-50);save();try{await h()}catch(e){echo('error: '+String(e&&e.message||e).slice(0,60),'bad')}};
